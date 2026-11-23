@@ -1,8 +1,10 @@
 import storeConfig from "../config/storeConfig";
 import Logo from "./Logo";
+import SocialIcon from "./SocialIcon";
 
 export default function Footer() {
   const { name, description, contact, social } = storeConfig;
+  // Only social links that have a url are shown
   const socialLinks = social.filter((item) => item.url);
 
   return (
@@ -27,7 +29,7 @@ export default function Footer() {
             )}
             {contact.email && (
               <li>
-                <a href={`mailto:${contact.email}`} className="hover:text-accent">
+                <a href={`mailto:${contact.email}`} className="break-all hover:text-accent">
                   {contact.email}
                 </a>
               </li>
@@ -39,11 +41,17 @@ export default function Footer() {
         {socialLinks.length > 0 && (
           <div>
             <h2 className="font-medium text-accent">Follow us</h2>
-            <ul className="mt-4 space-y-2 text-sm text-background/80">
+            <ul className="mt-4 flex gap-3">
               {socialLinks.map((item) => (
                 <li key={item.name}>
-                  <a href={item.url} target="_blank" rel="noopener noreferrer" className="hover:text-accent">
-                    {item.name}
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${name} on ${item.name}`}
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-background/20 text-background/80 transition-colors hover:border-accent hover:text-accent"
+                  >
+                    <SocialIcon name={item.name} />
                   </a>
                 </li>
               ))}
