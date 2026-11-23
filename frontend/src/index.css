@@ -13,3 +13,41 @@
     outline-offset: 3px;
   }
 }
+
+/* WhatsApp button: a soft green ripple around the button,
+   and the icon gives a quick shake every few seconds */
+@keyframes wa-ripple {
+  0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.6); }
+  70% { box-shadow: 0 0 0 14px rgba(37, 211, 102, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+}
+
+@keyframes wa-shake {
+  0%, 80%, 100% { transform: rotate(0deg) scale(1); }
+  84% { transform: rotate(-16deg) scale(1.15); }
+  88% { transform: rotate(14deg) scale(1.15); }
+  92% { transform: rotate(-8deg) scale(1.1); }
+  96% { transform: rotate(4deg) scale(1.05); }
+}
+
+.wa-button {
+  animation: wa-ripple 2.2s ease-out infinite;
+}
+
+.wa-icon {
+  animation: wa-shake 4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.wa-button:hover,
+.wa-button:hover .wa-icon {
+  animation-play-state: paused;
+}
+
+/* People who turn off motion on their device get a still button */
+@media (prefers-reduced-motion: reduce) {
+  .wa-button,
+  .wa-icon {
+    animation: none;
+  }
+}

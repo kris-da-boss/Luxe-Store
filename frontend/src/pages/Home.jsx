@@ -1,13 +1,9 @@
 import storeConfig from "../config/storeConfig";
-import { buildWhatsAppUrl } from "../utils/whatsapp";
+import WhatsAppButton from "../components/WhatsAppButton";
 
 // Temporary homepage. The full homepage is built in Phase 3.
 export default function Home() {
-  const { name, description, hero, whatsappNumber } = storeConfig;
-  const whatsappUrl = buildWhatsAppUrl(
-    whatsappNumber,
-    `Hello ${name}, I would like to make an enquiry.`
-  );
+  const { description, hero } = storeConfig;
 
   return (
     <section className="bg-primary text-background">
@@ -18,14 +14,7 @@ export default function Home() {
         <p className="mt-6 max-w-xl text-base leading-relaxed text-background/70 sm:text-lg">
           {description}
         </p>
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-10 inline-flex w-full items-center justify-center rounded-full bg-accent px-8 py-4 text-base font-medium text-primary transition-colors hover:bg-background sm:w-auto"
-        >
-          Chat on WhatsApp
-        </a>
+        <WhatsAppButton size="lg" className="mt-10 w-full sm:w-auto" />
         <p className="mt-8 text-sm text-background/60">
           The full collection is coming soon.
         </p>

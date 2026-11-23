@@ -28,20 +28,20 @@ const storeConfig = {
   },
 
   // WhatsApp number: country code + number, digits only (no + or spaces)
-  whatsappNumber: "000000000000",
+  whatsappNumber: "2348134211169",
 
   // Contact information (leave a value as "" to hide it)
   contact: {
-    phone: "+000 000 000 0000",
-    email: "hello@example.com",
-    address: "Your city, Your country",
+    phone: "0813 421 1169",
+    email: "",
+    address: "Sky Memorial, Wuse, Abuja",
   },
 
   // Social media links (leave url as "" to hide one)
   social: [
-    { name: "Instagram", url: "https://instagram.com" },
-    { name: "TikTok", url: "https://tiktok.com" },
-    { name: "Facebook", url: "https://facebook.com" },
+    { name: "Instagram", url: "" },
+    { name: "TikTok", url: "" },
+    { name: "Facebook", url: "" },
   ],
 
   // Navigation links. We add more here as new pages are built.

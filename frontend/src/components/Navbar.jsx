@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import storeConfig from "../config/storeConfig";
-import { buildWhatsAppUrl } from "../utils/whatsapp";
 import Logo from "./Logo";
+import WhatsAppButton from "./WhatsAppButton";
 
 export default function Navbar() {
-  const { name, navLinks, whatsappNumber } = storeConfig;
+  const { name, navLinks } = storeConfig;
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
 
@@ -17,20 +17,12 @@ export default function Navbar() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const whatsappUrl = buildWhatsAppUrl(
-    whatsappNumber,
-    `Hello ${name}, I would like to make an enquiry.`
-  );
-
   const linkClass = ({ isActive }) =>
     `text-base transition-colors ${
       isActive
         ? "text-primary underline decoration-accent decoration-2 underline-offset-8"
         : "text-foreground/70 hover:text-primary"
     }`;
-
-  const whatsappButton =
-    "inline-flex items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-background transition-colors hover:bg-primary/85";
 
   return (
     <header className="sticky top-0 z-40 border-b border-primary/10 bg-background/90 backdrop-blur">
@@ -46,9 +38,7 @@ export default function Navbar() {
               {link.label}
             </NavLink>
           ))}
-          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={whatsappButton}>
-            Chat on WhatsApp
-          </a>
+          <WhatsAppButton />
         </nav>
 
         {/* Phone menu button */}
@@ -71,15 +61,19 @@ export default function Navbar() {
           <ul className="space-y-1">
             {navLinks.map((link) => (
               <li key={link.path}>
-                <NavLink to={link.path} end className={({ isActive }) => `block rounded-lg px-3 py-3 text-lg ${isActive ? "bg-primary/5 text-primary" : "text-foreground/80"}`}>
+                <NavLink
+                  to={link.path}
+                  end
+                  className={({ isActive }) =>
+                    `block rounded-lg px-3 py-3 text-lg ${isActive ? "bg-primary/5 text-primary" : "text-foreground/80"}`
+                  }
+                >
                   {link.label}
                 </NavLink>
               </li>
             ))}
           </ul>
-          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={`${whatsappButton} mt-4 w-full py-3.5 text-base`}>
-            Chat on WhatsApp
-          </a>
+          <WhatsAppButton size="lg" className="mt-5 w-full" />
         </nav>
       )}
     </header>
