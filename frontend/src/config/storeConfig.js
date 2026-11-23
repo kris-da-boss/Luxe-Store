@@ -5,7 +5,7 @@
 
 const storeConfig = {
   // Brand identity
-  name: "UDBest Empire",
+  name: "Dbest Empire",
   tagline: "Luxury wigs, hair extensions and accessories",
   description:
     "Premium wigs, extensions, closures and hair accessories, selected for quality and made to last.",
@@ -33,14 +33,14 @@ const storeConfig = {
   // Contact information (leave a value as "" to hide it)
   contact: {
     phone: "0813 421 1169",
-    email: "",
+    email: "kriswilson00000@gmail.com",
     address: "Sky Memorial, Wuse, Abuja",
   },
 
   // Social media links (leave url as "" to hide one)
   social: [
     { name: "Instagram", url: "" },
-    { name: "TikTok", url: "" },
+    { name: "TikTok", url: "https://www.tiktok.com/@kingkris17" },
     { name: "Facebook", url: "" },
   ],
 
