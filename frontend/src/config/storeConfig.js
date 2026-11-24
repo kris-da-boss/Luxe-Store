@@ -17,7 +17,17 @@ const storeConfig = {
   // Homepage headline
   hero: {
     title: "Wigs, extensions and accessories, chosen with care.",
+    // Put a photo at frontend/public/hero.jpg to show it behind the headline.
+    // If the file is missing, the homepage looks elegant without it.
+    image: "/hero.jpg",
   },
+
+  // Three short highlights shown under the homepage headline
+  trustPoints: [
+    "Premium quality hair",
+    "Delivery across Nigeria",
+    "Order easily on WhatsApp",
+  ],
 
   // Brand colours (hex). They are applied across the whole site.
   colors: {
@@ -45,7 +55,10 @@ const storeConfig = {
   ],
 
   // Navigation links. We add more here as new pages are built.
-  navLinks: [{ label: "Home", path: "/" }],
+  navLinks: [
+    { label: "Home", path: "/" },
+    { label: "Shop", path: "/shop" },
+  ],
 };
 
 export default storeConfig;

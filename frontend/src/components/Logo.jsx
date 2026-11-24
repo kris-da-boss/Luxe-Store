@@ -1,6 +1,6 @@
 import storeConfig from "../config/storeConfig";
 
-function BagIcon({ className }) {
+export function BagIcon({ className }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -32,7 +32,7 @@ export default function Logo({ light = false }) {
       {logo ? (
         <img src={logo} alt="" className="h-8 w-auto" />
       ) : (
-        <BagIcon className={`h-6 w-6 ${light ? "text-accent" : "text-accent"}`} />
+        <BagIcon className="h-6 w-6 text-accent" />
       )}
       <span className="font-display text-xl font-semibold tracking-wide sm:text-2xl">
         {name}
