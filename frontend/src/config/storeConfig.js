@@ -54,6 +54,14 @@ const storeConfig = {
     { name: "Facebook", url: "" },
   ],
 
+  // Quick price filters on the shop page (amounts in Naira)
+  priceRanges: [
+    { label: "Under ₦50,000", max: 50000 },
+    { label: "₦50,000 to ₦100,000", min: 50000, max: 100000 },
+    { label: "₦100,000 to ₦200,000", min: 100000, max: 200000 },
+    { label: "Over ₦200,000", min: 200000 },
+  ],
+
   // Navigation links. We add more here as new pages are built.
   navLinks: [
     { label: "Home", path: "/" },

@@ -6,8 +6,13 @@ export const fetchCategories = async () => {
   return data;
 };
 
-// params can include: category, search, minPrice, maxPrice, sort, featured, page, limit
+// params can include: category, search, minPrice, maxPrice, sort, inStock, featured, page, limit
 export const fetchProducts = async (params = {}) => {
   const { data } = await api.get("/products", { params });
+  return data;
+};
+
+export const fetchProduct = async (slug) => {
+  const { data } = await api.get(`/products/${encodeURIComponent(slug)}`);
   return data;
 };

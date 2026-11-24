@@ -10,6 +10,15 @@ const imageSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// Each length has its own price, e.g. { label: "20 inches", price: 210000 }
+const lengthPriceSchema = new mongoose.Schema(
+  {
+    label: { type: String, required: true, trim: true },
+    price: { type: Number, required: true, min: 0 },
+  },
+  { _id: false }
+);
+
 const productSchema = new mongoose.Schema(
   {
     name: {
@@ -20,12 +29,14 @@ const productSchema = new mongoose.Schema(
     },
     slug: { type: String, unique: true, lowercase: true, trim: true },
     description: { type: String, trim: true, maxlength: 2000, default: "" },
-    // Price in Naira (starting price)
+    // Starting price in Naira. When lengthPrices exist, this is set
+    // automatically to the cheapest length (used for "From ..." and sorting).
     price: {
       type: Number,
       required: [true, "Price is required"],
       min: [0, "Price cannot be negative"],
     },
+    lengthPrices: { type: [lengthPriceSchema], default: [] },
     category: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Category",
@@ -33,9 +44,7 @@ const productSchema = new mongoose.Schema(
       index: true,
     },
     images: { type: [imageSchema], default: [] },
-    // Choices a customer can make, e.g. lengths: ["14 inches", "18 inches"]
     options: {
-      lengths: { type: [String], default: [] },
       colours: { type: [String], default: [] },
       textures: { type: [String], default: [] },
     },
@@ -48,6 +57,9 @@ const productSchema = new mongoose.Schema(
 productSchema.pre("validate", function (next) {
   if (this.isModified("name") || !this.slug) {
     this.slug = slugify(this.name);
+  }
+  if (this.lengthPrices && this.lengthPrices.length > 0) {
+    this.price = Math.min(...this.lengthPrices.map((item) => item.price));
   }
   next();
 });

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import formatPrice from "../utils/formatPrice";
 import { BagIcon } from "./Logo";
 
@@ -6,7 +7,7 @@ export default function ProductCard({ product }) {
   const image = product.images?.[0]?.url;
 
   return (
-    <article className="group">
+    <Link to={`/product/${product.slug}`} className="group block">
       <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-primary/[0.06]">
         {image ? (
           <img
@@ -42,6 +43,6 @@ export default function ProductCard({ product }) {
           From {formatPrice(product.price)}
         </p>
       </div>
-    </article>
+    </Link>
   );
 }
