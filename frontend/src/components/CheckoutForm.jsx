@@ -1,0 +1,200 @@
+import { useState } from "react";
+import storeConfig from "../config/storeConfig";
+import { buildOrderMessage, buildWhatsAppUrl } from "../utils/whatsapp";
+import { WhatsAppIcon } from "./WhatsAppButton";
+
+const FIELD_ORDER = ["name", "phone", "address", "note"];
+
+const validate = (values) => {
+  const errors = {};
+
+  const name = values.name.trim();
+  if (name.length < 2) errors.name = "Please enter your full name.";
+  else if (name.length > 80) errors.name = "That name is too long.";
+
+  const phone = values.phone.replace(/[\s()-]/g, "");
+  if (!/^\+?\d{10,15}$/.test(phone)) {
+    errors.phone = "Enter a valid phone number, for example 0801 234 5678.";
+  }
+
+  const address = values.address.trim();
+  if (address.length < 10) errors.address = "Please enter your full delivery address.";
+  else if (address.length > 250) errors.address = "Please keep the address under 250 characters.";
+
+  if (values.note.length > 300) errors.note = "Please keep your note under 300 characters.";
+
+  return errors;
+};
+
+const inputClass = (hasError) =>
+  `w-full rounded-xl border bg-background px-4 py-3 text-base text-foreground placeholder:text-foreground/40 focus:border-primary ${
+    hasError ? "border-red-600" : "border-primary/20"
+  }`;
+
+function Field({ id, label, optional, error, children }) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-primary">
+        {label} {optional && <span className="font-normal text-foreground/50">(optional)</span>}
+      </label>
+      {children}
+      {error && (
+        <p id={`${id}-error`} className="mt-1.5 text-sm text-red-700">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export default function CheckoutForm({ items, subtotal, deliveryFee, total, onClear }) {
+  const [values, setValues] = useState({ name: "", phone: "", address: "", note: "" });
+  const [touched, setTouched] = useState({});
+  const [whatsappUrl, setWhatsappUrl] = useState(null);
+
+  const errors = validate(values);
+  const showError = (field) => (touched[field] ? errors[field] : undefined);
+
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setValues((current) => ({ ...current, [name]: value }));
+  };
+
+  const handleBlur = (event) => {
+    const { name } = event.target;
+    setTouched((current) => ({ ...current, [name]: true }));
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    setTouched({ name: true, phone: true, address: true, note: true });
+
+    const firstInvalid = FIELD_ORDER.find((field) => errors[field]);
+    if (firstInvalid) {
+      document.getElementById(`field-${firstInvalid}`)?.focus();
+      return;
+    }
+
+    const message = buildOrderMessage({
+      storeName: storeConfig.name,
+      items,
+      subtotal,
+      deliveryFee,
+      total,
+      customer: {
+        name: values.name.trim(),
+        phone: values.phone.trim(),
+        address: values.address.trim(),
+        note: values.note.trim(),
+      },
+    });
+    const url = buildWhatsAppUrl(storeConfig.whatsappNumber, message);
+
+    // If the phone blocks the new tab, open WhatsApp in this tab instead
+    const opened = window.open(url, "_blank");
+    if (opened) opened.opener = null;
+    else window.location.href = url;
+
+    setWhatsappUrl(url);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+      <h2 className="font-display text-2xl font-medium text-primary">Your details</h2>
+
+      <Field id="field-name" label="Full name" error={showError("name")}>
+        <input
+          id="field-name"
+          name="name"
+          type="text"
+          autoComplete="name"
+          value={values.name}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          aria-invalid={Boolean(showError("name"))}
+          aria-describedby={showError("name") ? "field-name-error" : undefined}
+          className={inputClass(showError("name"))}
+        />
+      </Field>
+
+      <Field id="field-phone" label="Phone number" error={showError("phone")}>
+        <input
+          id="field-phone"
+          name="phone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          value={values.phone}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          aria-invalid={Boolean(showError("phone"))}
+          aria-describedby={showError("phone") ? "field-phone-error" : undefined}
+          className={inputClass(showError("phone"))}
+        />
+      </Field>
+
+      <Field id="field-address" label="Delivery address" error={showError("address")}>
+        <textarea
+          id="field-address"
+          name="address"
+          rows={3}
+          autoComplete="street-address"
+          value={values.address}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          aria-invalid={Boolean(showError("address"))}
+          aria-describedby={showError("address") ? "field-address-error" : undefined}
+          className={inputClass(showError("address"))}
+        />
+      </Field>
+
+      <Field id="field-note" label="Note" optional error={showError("note")}>
+        <textarea
+          id="field-note"
+          name="note"
+          rows={2}
+          maxLength={300}
+          placeholder="Anything we should know?"
+          value={values.note}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          aria-invalid={Boolean(showError("note"))}
+          aria-describedby={showError("note") ? "field-note-error" : undefined}
+          className={inputClass(showError("note"))}
+        />
+      </Field>
+
+      <button
+        type="submit"
+        className="wa-button inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#25D366] px-8 py-4 text-base font-semibold text-[#06301F] transition-colors hover:bg-[#1FBE5A]"
+      >
+        <WhatsAppIcon className="wa-icon h-5 w-5 shrink-0" />
+        Send order on WhatsApp
+      </button>
+
+      {whatsappUrl && (
+        <div role="status" className="rounded-2xl border border-primary/15 p-4 text-sm text-foreground/80">
+          <p className="font-medium text-primary">Your order is ready in WhatsApp.</p>
+          <p className="mt-1">Tap Send there to complete it. We will confirm your total and delivery.</p>
+          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-primary underline decoration-accent decoration-2 underline-offset-4"
+            >
+              Open WhatsApp again
+            </a>
+            <button
+              type="button"
+              onClick={onClear}
+              className="font-medium text-primary underline decoration-accent decoration-2 underline-offset-4"
+            >
+              Clear my cart
+            </button>
+          </div>
+        </div>
+      )}
+    </form>
+  );
+}

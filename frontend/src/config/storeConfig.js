@@ -54,6 +54,9 @@ const storeConfig = {
     { name: "Facebook", url: "" },
   ],
 
+  // Flat delivery fee added to every order, in Naira
+  deliveryFee: 4500,
+
   // Quick price filters on the shop page (amounts in Naira)
   priceRanges: [
     { label: "Under ₦50,000", max: 50000 },

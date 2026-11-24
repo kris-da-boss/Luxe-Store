@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import storeConfig from "../config/storeConfig";
 import useFetch from "../hooks/useFetch";
+import { useCart } from "../context/CartContext";
 import { fetchProduct } from "../services/productService";
 import formatPrice from "../utils/formatPrice";
 import { BagIcon } from "../components/Logo";
@@ -40,6 +41,31 @@ function ProductView({ product }) {
 
   const selectedLength = lengthPrices.find((item) => item.label === length);
   const price = selectedLength ? selectedLength.price : product.price;
+
+  // Add to cart, with a short confirmation
+  const { addItem } = useCart();
+  const [added, setAdded] = useState(false);
+
+  useEffect(() => {
+    if (!added) return undefined;
+    const timer = setTimeout(() => setAdded(false), 4000);
+    return () => clearTimeout(timer);
+  }, [added]);
+
+  const handleAddToCart = () => {
+    addItem({
+      productId: product._id,
+      slug: product.slug,
+      name: product.name,
+      categoryName: product.category?.name || "",
+      image: images[0]?.url || null,
+      length: length || null,
+      colour: colour || null,
+      texture: texture || null,
+      price,
+    });
+    setAdded(true);
+  };
 
   // The message the customer sends on WhatsApp
   let message;
@@ -151,12 +177,35 @@ function ProductView({ product }) {
             {!product.inStock && (
               <p className="mb-4 text-foreground/70">This piece is currently sold out.</p>
             )}
-            <WhatsAppButton
-              size="lg"
-              label={product.inStock ? "Order on WhatsApp" : "Ask about availability"}
-              message={message}
-              className="w-full sm:w-auto"
-            />
+            <div className="flex flex-col gap-3 sm:flex-row">
+              {product.inStock && (
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  className="inline-flex items-center justify-center rounded-full bg-primary px-8 py-4 text-base font-medium text-background transition-colors hover:bg-primary/85"
+                >
+                  Add to cart
+                </button>
+              )}
+              <WhatsAppButton
+                size="lg"
+                label={product.inStock ? "Order on WhatsApp" : "Ask about availability"}
+                message={message}
+              />
+            </div>
+            <p role="status" aria-live="polite" className="mt-4 min-h-[1.5rem] text-sm text-foreground/70">
+              {added && (
+                <>
+                  Added to your cart.{" "}
+                  <Link
+                    to="/cart"
+                    className="font-medium text-primary underline decoration-accent decoration-2 underline-offset-4"
+                  >
+                    View cart
+                  </Link>
+                </>
+              )}
+            </p>
           </div>
         </div>
       </div>
