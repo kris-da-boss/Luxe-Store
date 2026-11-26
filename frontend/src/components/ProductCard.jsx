@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import formatPrice from "../utils/formatPrice";
+import optimizeImage from "../utils/imageUrl";
 import { BagIcon } from "./Logo";
 
 // Product photos come in Phase 7. Until then a soft placeholder is shown.
@@ -11,7 +12,7 @@ export default function ProductCard({ product }) {
       <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-primary/[0.06]">
         {image ? (
           <img
-            src={image}
+            src={optimizeImage(image, 600)}
             alt={product.name}
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"

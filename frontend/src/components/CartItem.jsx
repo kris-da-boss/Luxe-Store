@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import formatPrice from "../utils/formatPrice";
+import optimizeImage from "../utils/imageUrl";
 import { MAX_QUANTITY } from "../context/CartContext";
 import { BagIcon } from "./Logo";
 
@@ -21,7 +22,7 @@ export default function CartItem({ item, onQuantityChange, onRemove }) {
         aria-label={`View ${item.name}`}
       >
         {item.image ? (
-          <img src={item.image} alt="" className="h-full w-full object-cover" />
+          <img src={optimizeImage(item.image, 300)} alt="" className="h-full w-full object-cover" />
         ) : (
           <BagIcon className="h-8 w-8 text-accent/60" />
         )}

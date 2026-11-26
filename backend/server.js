@@ -6,6 +6,8 @@ import healthRoutes from "./routes/healthRoutes.js";
 import categoryRoutes from "./routes/categoryRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
+import uploadRoutes from "./routes/uploadRoutes.js";
+import { isCloudinaryConfigured } from "./utils/cloudinary.js";
 import seedIfEmpty from "./utils/seed.js";
 import ensureAdmin from "./utils/createAdmin.js";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
@@ -33,6 +35,7 @@ app.use("/api/health", healthRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/uploads", uploadRoutes);
 
 // These two must stay LAST so they catch anything the routes above did not handle
 app.use(notFound);
@@ -42,6 +45,10 @@ const startServer = async () => {
   if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
     console.error("JWT_SECRET is missing or too short (use at least 32 characters).");
     process.exit(1);
+  }
+
+  if (!isCloudinaryConfigured()) {
+    console.warn("Cloudinary settings are missing: product photo uploads are disabled.");
   }
 
   await connectDB();

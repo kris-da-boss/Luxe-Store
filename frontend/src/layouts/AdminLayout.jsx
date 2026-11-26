@@ -1,7 +1,12 @@
-import { Link, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import useNoIndex from "../hooks/useNoIndex";
 import Logo from "../components/Logo";
+
+const adminLinks = [
+  { label: "Dashboard", to: "/admin", end: true },
+  { label: "Products", to: "/admin/products", end: false },
+];
 
 // The frame around every admin page (separate from the public website)
 export default function AdminLayout() {
@@ -35,6 +40,25 @@ export default function AdminLayout() {
             </button>
           </div>
         </div>
+
+        <nav className="mx-auto flex max-w-7xl gap-6 px-4 pb-3 text-sm sm:px-6 lg:px-8" aria-label="Admin">
+          {adminLinks.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              end={link.end}
+              className={({ isActive }) =>
+                `py-1 transition-colors ${
+                  isActive
+                    ? "text-accent underline decoration-accent decoration-2 underline-offset-8"
+                    : "text-background/70 hover:text-background"
+                }`
+              }
+            >
+              {link.label}
+            </NavLink>
+          ))}
+        </nav>
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">

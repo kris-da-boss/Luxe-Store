@@ -55,7 +55,8 @@ const productSchema = new mongoose.Schema(
 );
 
 productSchema.pre("validate", function (next) {
-  if (this.isModified("name") || !this.slug) {
+  // The slug is made once, so a product's web address never changes when it is renamed
+  if (!this.slug) {
     this.slug = slugify(this.name);
   }
   if (this.lengthPrices && this.lengthPrices.length > 0) {

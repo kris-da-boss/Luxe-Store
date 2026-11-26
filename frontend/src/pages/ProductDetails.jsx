@@ -5,6 +5,7 @@ import useFetch from "../hooks/useFetch";
 import { useCart } from "../context/CartContext";
 import { fetchProduct } from "../services/productService";
 import formatPrice from "../utils/formatPrice";
+import optimizeImage from "../utils/imageUrl";
 import { BagIcon } from "../components/Logo";
 import OptionSelector from "../components/OptionSelector";
 import WhatsAppButton from "../components/WhatsAppButton";
@@ -99,7 +100,7 @@ function ProductView({ product }) {
           <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-primary/[0.06]">
             {images.length > 0 ? (
               <img
-                src={images[activeImage]?.url}
+                src={optimizeImage(images[activeImage]?.url, 1000)}
                 alt={product.name}
                 className="h-full w-full object-cover"
               />
@@ -127,7 +128,7 @@ function ProductView({ product }) {
                     index === activeImage ? "border-primary" : "border-transparent"
                   }`}
                 >
-                  <img src={image.url} alt="" className="h-full w-full object-cover" />
+                  <img src={optimizeImage(image.url, 160)} alt="" className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>
