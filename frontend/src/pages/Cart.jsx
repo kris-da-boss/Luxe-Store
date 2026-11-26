@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import api from "../services/api";
 import { useCart } from "../context/CartContext";
 import formatPrice from "../utils/formatPrice";
 import CartItem from "../components/CartItem";
@@ -7,6 +9,11 @@ import CheckoutForm from "../components/CheckoutForm";
 export default function Cart() {
   const { items, itemCount, subtotal, deliveryFee, total, updateQuantity, removeItem, clearCart } =
     useCart();
+
+  // Wake the server up while the customer fills in the form (the free Render plan sleeps)
+  useEffect(() => {
+    api.get("/health").catch(() => {});
+  }, []);
 
   if (items.length === 0) {
     return (
@@ -91,7 +98,6 @@ export default function Cart() {
                 subtotal={subtotal}
                 deliveryFee={deliveryFee}
                 total={total}
-                onClear={clearCart}
               />
             </div>
           </div>

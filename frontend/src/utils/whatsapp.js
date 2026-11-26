@@ -7,9 +7,20 @@ export const buildWhatsAppUrl = (number, message = "") => {
   return `https://wa.me/${digits}${text}`;
 };
 
+// 0813 421 1169 -> 2348134211169 (WhatsApp links need the country code)
+export const toInternationalPhone = (phone) => {
+  const trimmed = String(phone).trim();
+  const digits = trimmed.replace(/\D/g, "");
+  if (trimmed.startsWith("+") || digits.startsWith("234")) return digits;
+  if (digits.startsWith("0") && digits.length === 11) return `234${digits.slice(1)}`;
+  return digits;
+};
+
 // Writes the whole order as a clear WhatsApp message (*text* shows as bold)
-export const buildOrderMessage = ({ storeName, items, subtotal, deliveryFee, total, customer }) => {
-  const lines = [`Hello ${storeName}, I would like to place an order.`, "", "*Order*"];
+export const buildOrderMessage = ({ storeName, orderNumber, items, subtotal, deliveryFee, total, customer }) => {
+  const lines = [`Hello ${storeName}, I would like to place an order.`];
+  if (orderNumber) lines.push(`Order number: ${orderNumber}`);
+  lines.push("", "*Order*");
 
   items.forEach((item, index) => {
     lines.push(`${index + 1}. ${item.name}`);

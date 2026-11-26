@@ -6,6 +6,7 @@ import Logo from "../components/Logo";
 const adminLinks = [
   { label: "Dashboard", to: "/admin", end: true },
   { label: "Products", to: "/admin/products", end: false },
+  { label: "Orders", to: "/admin/orders", end: false },
 ];
 
 // The frame around every admin page (separate from the public website)

@@ -7,6 +7,7 @@ import categoryRoutes from "./routes/categoryRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import uploadRoutes from "./routes/uploadRoutes.js";
+import orderRoutes from "./routes/orderRoutes.js";
 import { isCloudinaryConfigured } from "./utils/cloudinary.js";
 import seedIfEmpty from "./utils/seed.js";
 import ensureAdmin from "./utils/createAdmin.js";
@@ -36,6 +37,7 @@ app.use("/api/categories", categoryRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/uploads", uploadRoutes);
+app.use("/api/orders", orderRoutes);
 
 // These two must stay LAST so they catch anything the routes above did not handle
 app.use(notFound);

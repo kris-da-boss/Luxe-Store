@@ -15,16 +15,16 @@ const sizes = {
 };
 
 // Green WhatsApp button with icon. Its animation lives in index.css (.wa-button, .wa-icon)
-export default function WhatsAppButton({ size = "md", label = "Chat on WhatsApp", message, className = "", pulse = true }) {
+export default function WhatsAppButton({ size = "md", label = "Chat on WhatsApp", message, className = "", pulse = true, url }) {
   const { name, whatsappNumber } = storeConfig;
-  const url = buildWhatsAppUrl(
+  const link = url ?? buildWhatsAppUrl(
     whatsappNumber,
     message ?? `Hello ${name}, I would like to make an enquiry.`
   );
 
   return (
     <a
-      href={url}
+      href={link}
       target="_blank"
       rel="noopener noreferrer"
       className={`${pulse ? "wa-button" : ""} inline-flex items-center justify-center gap-2.5 rounded-full bg-[#25D366] font-semibold text-[#06301F] transition-colors hover:bg-[#1FBE5A] ${sizes[size]} ${className}`}

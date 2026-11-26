@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 
 // Searches automatically a moment after the customer stops typing
-export default function SearchBar({ value, onSearch }) {
+export default function SearchBar({
+  value,
+  onSearch,
+  placeholder = "Search wigs, bundles, closures...",
+  label = "Search products",
+}) {
   const [text, setText] = useState(value);
   const timer = useRef(null);
 
@@ -52,8 +57,8 @@ export default function SearchBar({ value, onSearch }) {
         enterKeyHint="search"
         value={text}
         onChange={handleChange}
-        placeholder="Search wigs, bundles, closures..."
-        aria-label="Search products"
+        placeholder={placeholder}
+        aria-label={label}
         className="h-12 w-full rounded-full border border-primary/20 bg-background pl-12 pr-11 text-base text-foreground placeholder:text-foreground/40 focus:border-primary"
       />
       {text && (

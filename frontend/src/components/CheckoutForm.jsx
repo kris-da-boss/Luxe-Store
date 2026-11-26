@@ -1,5 +1,9 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import storeConfig from "../config/storeConfig";
+import { useCart } from "../context/CartContext";
+import { createOrder } from "../services/orderService";
+import getErrorMessage from "../utils/errorMessage";
 import { buildOrderMessage, buildWhatsAppUrl } from "../utils/whatsapp";
 import { WhatsAppIcon } from "./WhatsAppButton";
 
@@ -47,10 +51,14 @@ function Field({ id, label, optional, error, children }) {
   );
 }
 
-export default function CheckoutForm({ items, subtotal, deliveryFee, total, onClear }) {
+export default function CheckoutForm({ items, subtotal, deliveryFee, total }) {
+  const navigate = useNavigate();
+  const { clearCart } = useCart();
+
   const [values, setValues] = useState({ name: "", phone: "", address: "", note: "" });
   const [touched, setTouched] = useState({});
-  const [whatsappUrl, setWhatsappUrl] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState(null);
 
   const errors = validate(values);
   const showError = (field) => (touched[field] ? errors[field] : undefined);
@@ -65,9 +73,10 @@ export default function CheckoutForm({ items, subtotal, deliveryFee, total, onCl
     setTouched((current) => ({ ...current, [name]: true }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setTouched({ name: true, phone: true, address: true, note: true });
+    setError(null);
 
     const firstInvalid = FIELD_ORDER.find((field) => errors[field]);
     if (firstInvalid) {
@@ -75,27 +84,91 @@ export default function CheckoutForm({ items, subtotal, deliveryFee, total, onCl
       return;
     }
 
-    const message = buildOrderMessage({
-      storeName: storeConfig.name,
-      items,
-      subtotal,
-      deliveryFee,
-      total,
-      customer: {
-        name: values.name.trim(),
-        phone: values.phone.trim(),
-        address: values.address.trim(),
-        note: values.note.trim(),
-      },
+    const customer = {
+      name: values.name.trim(),
+      phone: values.phone.trim(),
+      address: values.address.trim(),
+      note: values.note.trim(),
+    };
+
+    // Phones only allow a new tab straight after a tap, so we open it now
+    // and send it to WhatsApp as soon as the order is saved.
+    const tab = window.open("", "_blank");
+    if (tab) {
+      try {
+        tab.document.title = "Opening WhatsApp...";
+        tab.document.body.textContent = "Opening WhatsApp...";
+      } catch {
+        // The tab still works without the text
+      }
+    }
+
+    setSubmitting(true);
+
+    let order = null;
+    try {
+      order = await createOrder({
+        items: items.map(({ productId, length, colour, texture, quantity }) => ({
+          productId,
+          length,
+          colour,
+          texture,
+          quantity,
+        })),
+        customer,
+      });
+    } catch (err) {
+      // 400 means the order itself has a problem (for example a sold-out item): stop and explain
+      if (err.response?.status === 400) {
+        tab?.close();
+        setError(getErrorMessage(err));
+        setSubmitting(false);
+        return;
+      }
+      // Anything else (server asleep or offline): carry on to WhatsApp so the sale is not lost
+    }
+
+    // Prices come from the saved order when we have one, otherwise from the cart
+    const summary = order
+      ? {
+          orderNumber: order.orderNumber,
+          items: order.items.map((item) => ({
+            name: item.name,
+            length: item.length,
+            colour: item.colour,
+            texture: item.texture,
+            price: item.unitPrice,
+            quantity: item.quantity,
+          })),
+          subtotal: order.subtotal,
+          deliveryFee: order.deliveryFee,
+          total: order.total,
+        }
+      : {
+          orderNumber: null,
+          items: items.map(({ name, length, colour, texture, price, quantity }) => ({
+            name,
+            length,
+            colour,
+            texture,
+            price,
+            quantity,
+          })),
+          subtotal,
+          deliveryFee,
+          total,
+        };
+
+    const message = buildOrderMessage({ storeName: storeConfig.name, ...summary, customer });
+    const whatsappUrl = buildWhatsAppUrl(storeConfig.whatsappNumber, message);
+
+    if (tab && !tab.closed) tab.location.href = whatsappUrl;
+
+    clearCart();
+    navigate("/order-confirmed", {
+      replace: true,
+      state: { summary, whatsappUrl, saved: Boolean(order), tabOpened: Boolean(tab) },
     });
-    const url = buildWhatsAppUrl(storeConfig.whatsappNumber, message);
-
-    // If the phone blocks the new tab, open WhatsApp in this tab instead
-    const opened = window.open(url, "_blank");
-    if (opened) opened.opener = null;
-    else window.location.href = url;
-
-    setWhatsappUrl(url);
   };
 
   return (
@@ -164,37 +237,20 @@ export default function CheckoutForm({ items, subtotal, deliveryFee, total, onCl
         />
       </Field>
 
+      {error && (
+        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
+          {error}
+        </p>
+      )}
+
       <button
         type="submit"
-        className="wa-button inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#25D366] px-8 py-4 text-base font-semibold text-[#06301F] transition-colors hover:bg-[#1FBE5A]"
+        disabled={submitting}
+        className="wa-button inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#25D366] px-8 py-4 text-base font-semibold text-[#06301F] transition-colors hover:bg-[#1FBE5A] disabled:opacity-70"
       >
         <WhatsAppIcon className="wa-icon h-5 w-5 shrink-0" />
-        Send order on WhatsApp
+        {submitting ? "Placing your order..." : "Send order on WhatsApp"}
       </button>
-
-      {whatsappUrl && (
-        <div role="status" className="rounded-2xl border border-primary/15 p-4 text-sm text-foreground/80">
-          <p className="font-medium text-primary">Your order is ready in WhatsApp.</p>
-          <p className="mt-1">Tap Send there to complete it. We will confirm your total and delivery.</p>
-          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-primary underline decoration-accent decoration-2 underline-offset-4"
-            >
-              Open WhatsApp again
-            </a>
-            <button
-              type="button"
-              onClick={onClear}
-              className="font-medium text-primary underline decoration-accent decoration-2 underline-offset-4"
-            >
-              Clear my cart
-            </button>
-          </div>
-        </div>
-      )}
     </form>
   );
 }
