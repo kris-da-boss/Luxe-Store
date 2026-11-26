@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import storeConfig from "../config/storeConfig";
 import { useCart } from "../context/CartContext";
-import { createOrder } from "../services/orderService";
-import getErrorMessage from "../utils/errorMessage";
+import { sendOrderInBackground } from "../services/orderService";
+import generateOrderNumber from "../utils/orderNumber";
+import { setPendingOrder } from "../utils/orderSession";
 import { buildOrderMessage, buildWhatsAppUrl } from "../utils/whatsapp";
 import { WhatsAppIcon } from "./WhatsAppButton";
 
@@ -57,8 +58,6 @@ export default function CheckoutForm({ items, subtotal, deliveryFee, total }) {
 
   const [values, setValues] = useState({ name: "", phone: "", address: "", note: "" });
   const [touched, setTouched] = useState({});
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState(null);
 
   const errors = validate(values);
   const showError = (field) => (touched[field] ? errors[field] : undefined);
@@ -73,10 +72,9 @@ export default function CheckoutForm({ items, subtotal, deliveryFee, total }) {
     setTouched((current) => ({ ...current, [name]: true }));
   };
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = (event) => {
     event.preventDefault();
     setTouched({ name: true, phone: true, address: true, note: true });
-    setError(null);
 
     const firstInvalid = FIELD_ORDER.find((field) => errors[field]);
     if (firstInvalid) {
@@ -91,83 +89,48 @@ export default function CheckoutForm({ items, subtotal, deliveryFee, total }) {
       note: values.note.trim(),
     };
 
-    // Phones only allow a new tab straight after a tap, so we open it now
-    // and send it to WhatsApp as soon as the order is saved.
-    const tab = window.open("", "_blank");
-    if (tab) {
-      try {
-        tab.document.title = "Opening WhatsApp...";
-        tab.document.body.textContent = "Opening WhatsApp...";
-      } catch {
-        // The tab still works without the text
-      }
-    }
-
-    setSubmitting(true);
-
-    let order = null;
-    try {
-      order = await createOrder({
-        items: items.map(({ productId, length, colour, texture, quantity }) => ({
-          productId,
-          length,
-          colour,
-          texture,
-          quantity,
-        })),
-        customer,
-      });
-    } catch (err) {
-      // 400 means the order itself has a problem (for example a sold-out item): stop and explain
-      if (err.response?.status === 400) {
-        tab?.close();
-        setError(getErrorMessage(err));
-        setSubmitting(false);
-        return;
-      }
-      // Anything else (server asleep or offline): carry on to WhatsApp so the sale is not lost
-    }
-
-    // Prices come from the saved order when we have one, otherwise from the cart
-    const summary = order
-      ? {
-          orderNumber: order.orderNumber,
-          items: order.items.map((item) => ({
-            name: item.name,
-            length: item.length,
-            colour: item.colour,
-            texture: item.texture,
-            price: item.unitPrice,
-            quantity: item.quantity,
-          })),
-          subtotal: order.subtotal,
-          deliveryFee: order.deliveryFee,
-          total: order.total,
-        }
-      : {
-          orderNumber: null,
-          items: items.map(({ name, length, colour, texture, price, quantity }) => ({
-            name,
-            length,
-            colour,
-            texture,
-            price,
-            quantity,
-          })),
-          subtotal,
-          deliveryFee,
-          total,
-        };
-
+    // The order number is made here, so it is already in the WhatsApp message
+    const orderNumber = generateOrderNumber(storeConfig.orderPrefix);
+    const summary = {
+      orderNumber,
+      items: items.map(({ name, length, colour, texture, price, quantity }) => ({
+        name,
+        length,
+        colour,
+        texture,
+        price,
+        quantity,
+      })),
+      subtotal,
+      deliveryFee,
+      total,
+    };
     const message = buildOrderMessage({ storeName: storeConfig.name, ...summary, customer });
     const whatsappUrl = buildWhatsAppUrl(storeConfig.whatsappNumber, message);
 
-    if (tab && !tab.closed) tab.location.href = whatsappUrl;
+    // 1. Start saving the order in the background (the customer does not wait for it)
+    const payload = {
+      orderNumber,
+      items: items.map(({ productId, length, colour, texture, quantity }) => ({
+        productId,
+        length,
+        colour,
+        texture,
+        quantity,
+      })),
+      customer,
+    };
+    const request = sendOrderInBackground(payload);
+    request.catch(() => {}); // the confirmation page reports the result
+    setPendingOrder({ payload, request });
+
+    // 2. Open WhatsApp straight away, directly from the tap
+    const opened = window.open(whatsappUrl, "_blank");
 
     clearCart();
     navigate("/order-confirmed", {
       replace: true,
-      state: { summary, whatsappUrl, saved: Boolean(order), tabOpened: Boolean(tab) },
+      state: { summary, whatsappUrl, tabOpened: Boolean(opened) },
     });
   };
 
@@ -237,19 +200,12 @@ export default function CheckoutForm({ items, subtotal, deliveryFee, total }) {
         />
       </Field>
 
-      {error && (
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
-          {error}
-        </p>
-      )}
-
       <button
         type="submit"
-        disabled={submitting}
         className="wa-button inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#25D366] px-8 py-4 text-base font-semibold text-[#06301F] transition-colors hover:bg-[#1FBE5A] disabled:opacity-70"
       >
         <WhatsAppIcon className="wa-icon h-5 w-5 shrink-0" />
-        {submitting ? "Placing your order..." : "Send order on WhatsApp"}
+        Send order on WhatsApp
       </button>
     </form>
   );

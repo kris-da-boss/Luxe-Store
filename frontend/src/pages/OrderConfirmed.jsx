@@ -1,35 +1,67 @@
+import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
+import { createOrder } from "../services/orderService";
+import { getPendingOrder } from "../utils/orderSession";
 import formatPrice from "../utils/formatPrice";
 import WhatsAppButton from "../components/WhatsAppButton";
 
 export default function OrderConfirmed() {
   const { state } = useLocation();
+  const summary = state?.summary;
+
+  // Shows whether the background save worked. "unknown" after a page refresh.
+  const [saveState, setSaveState] = useState(getPendingOrder() ? { status: "saving" } : { status: "unknown" });
+
+  useEffect(() => {
+    const pending = getPendingOrder();
+    if (!pending) return undefined;
+
+    let cancelled = false;
+    const update = (next) => !cancelled && setSaveState(next);
+
+    pending.request
+      .then(() => update({ status: "saved" }))
+      .catch(async (err) => {
+        // 400 means the order itself has a problem (for example a sold-out item)
+        if (err.status === 400) return update({ status: "rejected", message: err.message });
+        // Otherwise try once more (the server may have been asleep)
+        try {
+          await createOrder(pending.payload);
+          update({ status: "saved" });
+        } catch (retryError) {
+          if (retryError.response?.status === 400) {
+            update({ status: "rejected", message: retryError.response.data?.message });
+          } else {
+            update({ status: "failed" });
+          }
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Opened directly (not after an order): nothing to show
-  if (!state?.summary) return <Navigate to="/shop" replace />;
+  if (!summary) return <Navigate to="/shop" replace />;
 
-  const { summary, whatsappUrl, saved, tabOpened } = state;
+  const { whatsappUrl, tabOpened } = state;
 
   return (
     <section className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-20">
       <div className="text-center">
         <h1 className="font-display text-4xl font-medium text-primary sm:text-5xl">
-          {saved ? "Order placed" : "Almost done"}
+          Thank you for your order
         </h1>
 
-        {saved && summary.orderNumber && (
-          <p className="mt-4 text-foreground/70">
-            Your order number is{" "}
-            <span className="font-medium text-primary">{summary.orderNumber}</span>
-          </p>
-        )}
+        <p className="mt-4 text-foreground/70">
+          Your order number is <span className="font-medium text-primary">{summary.orderNumber}</span>
+        </p>
 
         <p className="mx-auto mt-3 max-w-md text-foreground/70">
-          {saved
-            ? tabOpened
-              ? "Your order is ready in WhatsApp. Tap Send there so we can confirm your total and delivery."
-              : "Tap the button below to open WhatsApp and send your order so we can confirm your total and delivery."
-            : "We could not save your order online, but all your details are in the WhatsApp message. Tap Send there and we will take it from there."}
+          {tabOpened
+            ? "Your order is ready in WhatsApp. Tap Send there so we can confirm your total and delivery."
+            : "Tap the button below to open WhatsApp and send your order so we can confirm your total and delivery."}
         </p>
 
         <WhatsAppButton
@@ -38,9 +70,18 @@ export default function OrderConfirmed() {
           url={whatsappUrl}
           className="mt-8 w-full sm:w-auto"
         />
+
+        <p role="status" aria-live="polite" className="mx-auto mt-5 min-h-[1.5rem] max-w-md text-sm text-foreground/60">
+          {saveState.status === "saving" && "Saving your order..."}
+          {saveState.status === "saved" && "Your order is saved."}
+          {saveState.status === "failed" &&
+            "We could not save your order online, but your WhatsApp message has all the details."}
+          {saveState.status === "rejected" &&
+            `${saveState.message || "One of the items is no longer available."} Please mention it when you chat with us.`}
+        </p>
       </div>
 
-      <div className="mt-12 rounded-2xl border border-primary/15 p-6">
+      <div className="mt-10 rounded-2xl border border-primary/15 p-6">
         <h2 className="font-display text-2xl font-medium text-primary">Your order</h2>
         <ul className="mt-4 divide-y divide-primary/10">
           {summary.items.map((item, index) => {
@@ -78,10 +119,7 @@ export default function OrderConfirmed() {
       </div>
 
       <p className="mt-8 text-center">
-        <Link
-          to="/shop"
-          className="font-medium text-primary underline decoration-accent decoration-2 underline-offset-4"
-        >
+        <Link to="/shop" className="font-medium text-primary underline decoration-accent decoration-2 underline-offset-4">
           Continue shopping
         </Link>
       </p>

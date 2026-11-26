@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import Order, { ORDER_STATUSES } from "../models/Order.js";
 import Product from "../models/Product.js";
 import asyncHandler from "../utils/asyncHandler.js";
-import generateOrderNumber from "../utils/orderNumber.js";
+import generateOrderNumber, { ORDER_NUMBER_PATTERN } from "../utils/orderNumber.js";
 
 // Stop the request with a clear message (our error handler turns it into JSON)
 const fail = (res, status, message) => {
@@ -105,12 +105,23 @@ export const createOrder = asyncHandler(async (req, res) => {
   const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
   const deliveryFee = getDeliveryFee();
 
+  // The customer's phone picks the order number BEFORE opening WhatsApp, so the same
+  // number is in their message and in our records. Sending the same order twice
+  // (a retry) just returns the saved order instead of creating a duplicate.
+  const requested = text(req.body?.orderNumber).toUpperCase();
+  let chosenNumber = null;
+  if (ORDER_NUMBER_PATTERN.test(requested)) {
+    const existing = await Order.findOne({ orderNumber: requested }).lean();
+    if (!existing) chosenNumber = requested;
+    else if (existing.customer.phone === customer.phone) return res.status(200).json(existing);
+  }
+
   // Try again with a new number in the (very unlikely) case two orders get the same one
   let order;
   for (let attempt = 0; attempt < 5 && !order; attempt += 1) {
     try {
       order = await Order.create({
-        orderNumber: generateOrderNumber(),
+        orderNumber: attempt === 0 && chosenNumber ? chosenNumber : generateOrderNumber(),
         items,
         subtotal,
         deliveryFee,

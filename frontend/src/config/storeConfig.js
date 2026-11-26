@@ -57,6 +57,9 @@ const storeConfig = {
   // Flat delivery fee added to every order, in Naira
   deliveryFee: 4500,
 
+  // Start of every order number, e.g. DBE-7K2M9Q (2 to 5 letters or numbers)
+  orderPrefix: "DBE",
+
   // Quick price filters on the shop page (amounts in Naira)
   priceRanges: [
     { label: "Under ₦50,000", max: 50000 },
