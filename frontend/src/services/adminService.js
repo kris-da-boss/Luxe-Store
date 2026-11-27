@@ -48,3 +48,9 @@ export const uploadImage = async (blob) => {
     );
   }
 };
+
+// Sets (or, with null, removes) the photo shown on a category's card on the homepage
+export const setCategoryImage = async (id, image) => {
+  const { data } = await api.put(`/categories/${id}/image`, { image });
+  return data;
+};

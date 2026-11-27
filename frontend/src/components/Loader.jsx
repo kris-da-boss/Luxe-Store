@@ -4,9 +4,9 @@ import { gridClass } from "./ProductGrid";
 export default function Loader({ variant = "products", count }) {
   if (variant === "categories") {
     return (
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3" aria-busy="true" aria-label="Loading">
+      <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3 lg:gap-6" aria-busy="true" aria-label="Loading">
         {Array.from({ length: count || 6 }).map((_, i) => (
-          <div key={i} className="h-36 animate-pulse rounded-2xl bg-primary/10 motion-reduce:animate-none" />
+          <div key={i} className="aspect-[4/5] animate-pulse rounded-2xl bg-primary/10 motion-reduce:animate-none lg:aspect-[4/3]" />
         ))}
       </div>
     );

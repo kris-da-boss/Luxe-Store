@@ -61,6 +61,16 @@ const storeConfig = {
   // Start of every order number, e.g. DBE-7K2M9Q (2 to 5 letters or numbers)
   orderPrefix: "DBE",
 
+  // Card colours for "Shop by category". Each category takes the next pair, in order.
+  categoryColors: [
+    ["#34121B", "#6B1F33"], // burgundy
+    ["#2E1A3A", "#5B2A6B"], // plum
+    ["#10312A", "#1F5C4A"], // emerald
+    ["#4A2511", "#8A4B22"], // copper
+    ["#16233F", "#2B4C7E"], // midnight blue
+    ["#6B4A3A", "#C9A27E"], // champagne
+  ],
+
   // Quick price filters on the shop page (amounts in Naira)
   priceRanges: [
     { label: "Under ₦50,000", max: 50000 },

@@ -4,7 +4,7 @@ import optimizeImage from "../utils/imageUrl";
 import { uploadImage } from "../services/adminService";
 
 // Photo picker for the product form. The first photo is the main one.
-export default function ImageUploader({ images, onAdd, onRemove, onMakeMain, max = 6 }) {
+export default function ImageUploader({ images, onAdd, onRemove, onMakeMain, max = 6, hint }) {
   const inputRef = useRef(null);
   const [uploading, setUploading] = useState(0);
   const [errors, setErrors] = useState([]);
@@ -98,7 +98,7 @@ export default function ImageUploader({ images, onAdd, onRemove, onMakeMain, max
       )}
 
       <p className="mt-3 text-sm text-foreground/60">
-        Up to {max} photos. The first one is shown on the shop and homepage. Portrait photos look best.
+        {hint ?? `Up to ${max} photos. The first one is shown on the shop and homepage. Portrait photos look best.`}
       </p>
     </div>
   );

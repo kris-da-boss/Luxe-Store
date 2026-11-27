@@ -7,6 +7,7 @@ import Logo from "../components/Logo";
 const adminLinks = [
   { label: "Dashboard", to: "/admin", end: true },
   { label: "Products", to: "/admin/products", end: false },
+  { label: "Categories", to: "/admin/categories", end: false },
   { label: "Orders", to: "/admin/orders", end: false },
 ];
 

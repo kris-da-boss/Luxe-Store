@@ -67,24 +67,29 @@ export default function Home() {
       </section>
 
       {/* Categories */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-        <SectionHeading title="Shop by category" />
-        {categories.loading && <Loader variant="categories" />}
-        {categories.error && (
-          <ErrorMessage message={categories.error} onRetry={categories.retry} />
-        )}
-        {categories.data && (
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-            {categories.data.map((category) => (
-              <CategoryCard key={category._id} category={category} />
-            ))}
-          </div>
-        )}
+      <section className="bg-primary/[0.04]">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+          <SectionHeading
+            title="Shop by category"
+            subtitle="Browse the collection by what you are looking for."
+          />
+          {categories.loading && <Loader variant="categories" />}
+          {categories.error && (
+            <ErrorMessage message={categories.error} onRetry={categories.retry} />
+          )}
+          {categories.data && (
+            <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3 lg:gap-6">
+              {categories.data.map((category, index) => (
+                <CategoryCard key={category._id} category={category} index={index} />
+              ))}
+            </div>
+          )}
+        </div>
       </section>
 
       {/* Featured products (hidden if there are none) */}
       {(featured.loading || featured.error || featured.data?.products.length > 0) && (
-        <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
+        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
           <SectionHeading title="Featured pieces" linkTo="/shop" linkLabel="View all" />
           {featured.loading && <Loader count={4} />}
           {featured.error && (

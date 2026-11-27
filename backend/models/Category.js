@@ -12,6 +12,11 @@ const categorySchema = new mongoose.Schema(
     },
     slug: { type: String, unique: true, lowercase: true, trim: true },
     description: { type: String, trim: true, maxlength: 300, default: "" },
+    // Optional photo for the category card on the homepage (uploaded in the admin area)
+    image: {
+      url: { type: String },
+      publicId: { type: String },
+    },
     // Lower numbers appear first
     order: { type: Number, default: 0 },
   },
