@@ -15,6 +15,7 @@ export default function ProductCard({ product }) {
             src={optimizeImage(image, 600)}
             alt={product.name}
             loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         ) : (

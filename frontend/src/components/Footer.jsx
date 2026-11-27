@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import storeConfig from "../config/storeConfig";
 import Logo from "./Logo";
 import SocialIcon from "./SocialIcon";
@@ -60,8 +61,13 @@ export default function Footer() {
         )}
       </div>
 
-      <div className="border-t border-background/10 px-4 py-6 text-center text-xs text-background/60">
-        &copy; {new Date().getFullYear()} {name}. All rights reserved.
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-background/10 px-4 py-6 text-xs text-background/60">
+        <span>
+          &copy; {new Date().getFullYear()} {name}. All rights reserved.
+        </span>
+        <Link to="/privacy" className="underline underline-offset-4 hover:text-accent">
+          Privacy policy
+        </Link>
       </div>
     </footer>
   );

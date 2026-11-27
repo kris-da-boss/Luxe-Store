@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api";
+import usePageTitle from "../hooks/usePageTitle";
 import { useCart } from "../context/CartContext";
 import formatPrice from "../utils/formatPrice";
 import CartItem from "../components/CartItem";
@@ -14,6 +15,8 @@ export default function Cart() {
   useEffect(() => {
     api.get("/health").catch(() => {});
   }, []);
+
+  usePageTitle("Your cart");
 
   if (items.length === 0) {
     return (

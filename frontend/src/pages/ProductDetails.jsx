@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import storeConfig from "../config/storeConfig";
 import useFetch from "../hooks/useFetch";
+import usePageTitle from "../hooks/usePageTitle";
 import { useCart } from "../context/CartContext";
 import { fetchProduct } from "../services/productService";
 import formatPrice from "../utils/formatPrice";
@@ -27,6 +28,7 @@ function DetailsSkeleton() {
 
 function ProductView({ product }) {
   const { name: storeName } = storeConfig;
+  usePageTitle(product.name, product.description ? product.description.slice(0, 155) : undefined);
   const [choice, setChoice] = useState({ length: null, colour: null, texture: null });
   const [activeImage, setActiveImage] = useState(0);
 

@@ -47,11 +47,12 @@ const storeConfig = {
     address: "Sky Memorial, Wuse, Abuja",
   },
 
-  // Social media links (leave url as "" to hide one)
+  // Social media links (leave url as "" to hide one).
+  // Instagram and Facebook point to the main sites until the real pages are set.
   social: [
-    { name: "Instagram", url: "" },
+    { name: "Instagram", url: "https://www.instagram.com/" },
     { name: "TikTok", url: "https://www.tiktok.com/@kingkris17" },
-    { name: "Facebook", url: "" },
+    { name: "Facebook", url: "https://www.facebook.com/" },
   ],
 
   // Flat delivery fee added to every order, in Naira

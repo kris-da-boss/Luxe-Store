@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import storeConfig from "../config/storeConfig";
+import usePageTitle from "../hooks/usePageTitle";
 import useFetch from "../hooks/useFetch";
 import { fetchCategories, fetchProducts } from "../services/productService";
 import WhatsAppButton from "../components/WhatsAppButton";
@@ -12,6 +13,7 @@ import ErrorMessage from "../components/ErrorMessage";
 
 export default function Home() {
   const { description, hero, trustPoints } = storeConfig;
+  usePageTitle();
   const [imageFailed, setImageFailed] = useState(false);
 
   const categories = useFetch(fetchCategories);

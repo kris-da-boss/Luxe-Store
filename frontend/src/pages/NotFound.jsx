@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom";
+import usePageTitle from "../hooks/usePageTitle";
 
 export default function NotFound() {
+  usePageTitle("Page not found");
+
   return (
     <section className="mx-auto flex max-w-xl flex-col items-center px-4 py-24 text-center sm:py-32">
       <p className="font-display text-7xl font-medium text-accent">404</p>

@@ -1,6 +1,8 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 import connectDB from "./config/db.js";
 import healthRoutes from "./routes/healthRoutes.js";
 import categoryRoutes from "./routes/categoryRoutes.js";
@@ -8,6 +10,7 @@ import productRoutes from "./routes/productRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import uploadRoutes from "./routes/uploadRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
+import seoRoutes from "./routes/seoRoutes.js";
 import { isCloudinaryConfigured } from "./utils/cloudinary.js";
 import seedIfEmpty from "./utils/seed.js";
 import ensureAdmin from "./utils/createAdmin.js";
@@ -25,7 +28,21 @@ const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
   .split(",")
   .map((url) => url.trim());
 
+// Standard protective web headers
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 app.use(cors({ origin: allowedOrigins }));
+
+// A general limit for the whole API (login and orders also have their own, stricter limits)
+app.use(
+  "/api",
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 600,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { message: "Too many requests. Please slow down and try again shortly." },
+  })
+);
 app.use(express.json({ limit: "100kb" }));
 
 app.get("/", (req, res) => {
@@ -38,6 +55,9 @@ app.use("/api/products", productRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/uploads", uploadRoutes);
 app.use("/api/orders", orderRoutes);
+
+// robots.txt and sitemap.xml for search engines
+app.use(seoRoutes);
 
 // These two must stay LAST so they catch anything the routes above did not handle
 app.use(notFound);

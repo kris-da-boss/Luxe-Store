@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import storeConfig from "../../config/storeConfig";
 import { useAuth } from "../../context/AuthContext";
 import useNoIndex from "../../hooks/useNoIndex";
+import usePageTitle from "../../hooks/usePageTitle";
 import getErrorMessage from "../../utils/errorMessage";
 import Logo from "../../components/Logo";
 
@@ -15,6 +16,7 @@ const inputClass = (hasError) =>
 
 export default function Login() {
   useNoIndex();
+  usePageTitle("Admin login");
   const { admin, status, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();

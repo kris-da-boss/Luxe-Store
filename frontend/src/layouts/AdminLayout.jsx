@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import useNoIndex from "../hooks/useNoIndex";
+import usePageTitle from "../hooks/usePageTitle";
 import Logo from "../components/Logo";
 
 const adminLinks = [
@@ -12,6 +13,7 @@ const adminLinks = [
 // The frame around every admin page (separate from the public website)
 export default function AdminLayout() {
   useNoIndex();
+  usePageTitle("Admin");
   const { admin, logout } = useAuth();
   const navigate = useNavigate();
 

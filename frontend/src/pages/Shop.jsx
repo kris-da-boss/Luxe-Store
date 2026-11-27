@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import storeConfig from "../config/storeConfig";
 import useFetch from "../hooks/useFetch";
+import usePageTitle from "../hooks/usePageTitle";
 import { fetchCategories, fetchProducts } from "../services/productService";
 import getErrorMessage from "../utils/errorMessage";
 import ProductGrid from "../components/ProductGrid";
@@ -56,6 +57,7 @@ export default function Shop() {
 
   const categories = useFetch(fetchCategories);
   const category = categories.data?.find((item) => item.slug === filters.category);
+  usePageTitle(category ? category.name : "The collection", category?.description);
 
   const activeCount =
     (filters.category ? 1 : 0) +

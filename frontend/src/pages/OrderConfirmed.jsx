@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { createOrder } from "../services/orderService";
 import { getPendingOrder } from "../utils/orderSession";
+import usePageTitle from "../hooks/usePageTitle";
 import formatPrice from "../utils/formatPrice";
 import WhatsAppButton from "../components/WhatsAppButton";
 
 export default function OrderConfirmed() {
   const { state } = useLocation();
   const summary = state?.summary;
+  usePageTitle("Order confirmed");
 
   // Shows whether the background save worked. "unknown" after a page refresh.
   const [saveState, setSaveState] = useState(getPendingOrder() ? { status: "saving" } : { status: "unknown" });
